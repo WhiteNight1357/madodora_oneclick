@@ -15,7 +15,7 @@
 SteamID64는 계정마다 다른 17자리 숫자입니다. 이 런처는 Steam에 저장된 계정만 전환 대기 대상으로 인식하므로, Steam의 `loginusers.vdf`에서 계정 이름과 숫자 키를 확인할 수 있습니다.
 
 1. Steam을 종료합니다.
-2. `launch-game.json`의 `LoginUsersPath`에 적힌 `loginusers.vdf`를 메모장으로 엽니다.
+2. `C:/Program Files (x86)/Steam/config`의 `loginusers.vdf`를 메모장으로 엽니다.
 3. 원하는 계정의 `AccountName`(로그인 이름) 또는 `PersonaName`(프로필 표시 이름)을 찾습니다.
 4. 해당 계정 항목을 감싸는 가장 바깥쪽의 17자리 숫자가 SteamID64입니다. 그 숫자를 `ExpectedSteamId`에 입력합니다.
 
