@@ -1,0 +1,22 @@
+{
+  "Steam": {
+    "Executable": "C:/Program Files (x86)/Steam/steam.exe",
+    "LoginUsersPath": "C:/Program Files (x86)/Steam/config/loginusers.vdf",
+    "ExpectedSteamId": "7656119XXXXXXXXXX",
+    "AccountWaitSeconds": 90
+  },
+  "Game": {
+    "AppId": "000000"
+  },
+  "Overlay": {
+    "Enabled": true,
+    "Executable": "C:/Path/To/Overlay.exe",
+    "Arguments": [],
+    "StartupDelaySeconds": 3
+  },
+  "Vpn": {
+    "Enabled": true,
+    "Executable": "C:/Path/To/VpnClient.exe",
+    "Arguments": []
+  }
+}
