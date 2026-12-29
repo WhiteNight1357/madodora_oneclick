@@ -3,12 +3,14 @@
 `launch-game.ps1`은 아래 순서로 동작합니다.
 
 1. Steam이 꺼져 있으면 실행합니다.
-2. `loginusers.vdf`의 최근 계정이 `ExpectedSteamId`와 같은지 확인합니다. 다르면 저장 계정인지 확인하고, 저장돼 있으면 사용자가 Steam UI에서 전환할 때까지 기다립니다.
+2. `loginusers.vdf`의 계정별 `timestamp`를 비교해 `ExpectedSteamId`가 가장 최근에 사용된 계정인지 확인합니다. 다르면 저장 계정인지 확인하고, 저장돼 있으면 사용자가 Steam UI에서 전환할 때까지 기다립니다.
 3. 자동 연결 설정이 된 VPN 클라이언트를 실행합니다.
 4. 오버레이 앱을 실행합니다.
 5. Steam App ID로 게임을 실행합니다.
 
 `launch-game.json`의 경로, SteamID64, App ID를 실제 값으로 바꾸세요. 비밀번호나 인증 코드는 설정 파일에 저장하지 않습니다. 계정이 다르면 Steam UI에서 직접 선택해야 합니다. 런처는 선택 완료를 감지한 뒤 계속 진행합니다.
+
+VPN과 오버레이는 기본적으로 각 실행 파일이 있는 폴더를 작업 디렉터리로 사용합니다. 별도 폴더가 필요하면 해당 설정에 `"WorkingDirectory": "C:/경로"`를 추가하세요.
 
 ## SteamID64 확인
 

@@ -1,9 +1,11 @@
 @echo off
 setlocal
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%~dp0launch-game.ps1"
-if errorlevel 1 (
+chcp 65001 >nul
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0launch-game.ps1"
+set "exitCode=%ERRORLEVEL%"
+if not "%exitCode%"=="0" (
     echo.
-    echo 런처 실행 중 오류가 발생했습니다. 위 메시지를 확인하세요.
+    echo Launcher failed. Check the PowerShell error above.
     pause
 )
-endlocal
+exit /b %exitCode%

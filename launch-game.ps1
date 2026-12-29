@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$ConfigPath = (Join-Path $PSScriptRoot 'launch-game.json')
 )
 
@@ -20,9 +20,20 @@ function Test-ExpectedSteamAccount {
 
     if (-not (Test-Path -LiteralPath $LoginUsersPath)) { return $false }
     $vdf = Get-Content -LiteralPath $LoginUsersPath -Raw
-    # loginusers.vdf에서 이 계정의 블록만 검사해 계정별 값이 섞이지 않게 합니다.
-    $pattern = '(?s)"' + [regex]::Escape($ExpectedSteamId) + '"\s*\{[^}]*?"MostRecent"\s*"1"'
-    return [regex]::IsMatch($vdf, $pattern)
+    # Steam은 계정별 마지막 사용 시각을 timestamp로 기록합니다.
+    $accountPattern = '(?ms)^\s*"(?<id>\d{17})"\s*\{\s*(?<body>[^}]*)\}'
+    $latestTimestamp = [long]::MinValue
+    $latestSteamId = $null
+    foreach ($account in [regex]::Matches($vdf, $accountPattern)) {
+        $timestampMatch = [regex]::Match($account.Groups['body'].Value, '"timestamp"\s*"(?<value>\d+)"')
+        if (-not $timestampMatch.Success) { continue }
+        $timestamp = [long]$timestampMatch.Groups['value'].Value
+        if ($timestamp -gt $latestTimestamp) {
+            $latestTimestamp = $timestamp
+            $latestSteamId = $account.Groups['id'].Value
+        }
+    }
+    return $latestSteamId -eq $ExpectedSteamId
 }
 
 function Test-RememberedSteamAccount {
@@ -42,9 +53,20 @@ function Start-ConfiguredProcess {
     if (-not $ProcessConfig.Enabled) { return }
     $exe = [string]$ProcessConfig.Executable
     if (-not (Test-Path -LiteralPath $exe)) { throw "$Label 실행 파일을 찾을 수 없습니다: $exe" }
+    $workingDirectory = [string]$ProcessConfig.WorkingDirectory
+    if ([string]::IsNullOrWhiteSpace($workingDirectory)) {
+        $workingDirectory = Split-Path -Parent $exe
+    }
+    if (-not (Test-Path -LiteralPath $workingDirectory -PathType Container)) {
+        throw "$Label 작업 폴더를 찾을 수 없습니다: $workingDirectory"
+    }
     $args = @()
     if ($ProcessConfig.Arguments) { $args = @($ProcessConfig.Arguments) }
-    Start-Process -FilePath $exe -ArgumentList $args
+    if ($args.Count -gt 0) {
+        Start-Process -FilePath $exe -WorkingDirectory $workingDirectory -ArgumentList $args
+    } else {
+        Start-Process -FilePath $exe -WorkingDirectory $workingDirectory
+    }
 }
 
 $config = Read-Config -Path $ConfigPath
@@ -56,7 +78,7 @@ if (-not (Get-Process -Name 'steam' -ErrorAction SilentlyContinue)) {
     Start-Process -FilePath $config.Steam.Executable
 }
 
-# 원하는 계정이 최근 계정이 아니면 저장 계정인지 확인한 뒤 Steam UI에서 선택할 시간을 줍니다.
+# 원하는 계정이 가장 최근 사용 계정이 아니면 저장 계정인지 확인한 뒤 Steam UI에서 선택할 시간을 줍니다.
 $loginUsersPath = [string]$config.Steam.LoginUsersPath
 $expectedSteamId = [string]$config.Steam.ExpectedSteamId
 if (-not (Test-ExpectedSteamAccount -LoginUsersPath $loginUsersPath -ExpectedSteamId $expectedSteamId)) {
@@ -64,7 +86,7 @@ if (-not (Test-ExpectedSteamAccount -LoginUsersPath $loginUsersPath -ExpectedSte
         throw "Steam에 지정 계정($expectedSteamId)이 저장된 계정으로 없습니다. Steam에서 해당 계정에 로그인하고 다시 실행하세요."
     }
 
-    Write-Host "지정 계정 $expectedSteamId 은(는) 저장돼 있지만 현재 최근 계정이 아닙니다."
+    Write-Host "지정 계정 $expectedSteamId 은(는) 저장돼 있지만 가장 최근 사용 계정으로 확인되지 않았습니다."
     Write-Host 'Steam UI에서 계정 전환을 열고 지정 계정을 선택하세요. 선택이 완료되면 자동으로 다음 단계로 진행합니다.'
     $accountDeadline = (Get-Date).AddSeconds([int]$config.Steam.AccountWaitSeconds)
     do {
