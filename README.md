@@ -1,4 +1,4 @@
-# Steam 게임 실행 런처
+# 마도드라 원클릭 런처
 
 `launch-game.ps1`은 아래 순서로 동작합니다.
 
@@ -8,7 +8,7 @@
 4. 오버레이 앱을 실행합니다.
 5. Steam App ID로 게임을 실행합니다.
 
-`launch-game.json`의 경로, SteamID64, App ID를 실제 값으로 바꾸세요. 비밀번호나 인증 코드는 설정 파일에 저장하지 않습니다. Steam이 계정 선택 UI를 제공하지만 스크립트가 저장 계정을 직접 선택하는 공식 명령은 확인하지 못했으므로, 계정이 다르면 Steam UI에서 직접 선택해야 합니다. 런처는 선택 완료를 감지한 뒤 계속 진행합니다.
+`launch-game.json`의 경로, SteamID64, App ID를 실제 값으로 바꾸세요. 비밀번호나 인증 코드는 설정 파일에 저장하지 않습니다. 계정이 다르면 Steam UI에서 직접 선택해야 합니다. 런처는 선택 완료를 감지한 뒤 계속 진행합니다.
 
 ## SteamID64 확인
 
@@ -33,4 +33,3 @@ Steam 상점에서 게임 페이지를 열고 주소의 `/app/` 바로 뒤에 �
 powershell -ExecutionPolicy Bypass -File .\launch-game.ps1
 ```
 
-오버레이가 Steam 게임 오버레이를 뜻한다면 별도 앱 실행은 필요하지 않습니다. Steam 설정에서 오버레이를 켜고, 게임의 Steam 오버레이가 켜져 있는지 확인하세요. Discord/Overwolf 등 별도 오버레이라면 해당 실행 파일 경로를 설정합니다.
